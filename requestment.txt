@@ -1,0 +1,14 @@
+# Python environment
+# conda create --name crft python=3.9.7
+#
+# Install PyTorch with CUDA (conda):
+# pytorch==2.3.1 torchvision==0.18.1 pytorch-cuda==12.1 -c pytorch -c nvidia
+
+opencv-python==4.8.0.76
+numpy==1.26.4
+pytorch-lightning
+loguru
+joblib
+tqdm
+h5py
+einops
