@@ -250,10 +250,11 @@ def resize_to_square(image: np.ndarray, image_size: int, interpolation: int) -> 
 
 
 def compute_forward_mapping_flow(matrix: np.ndarray, width: int, height: int) -> np.ndarray:
-    # OpenCV 的 warpAffine 在概念上是“对输出图像的每个像素，回到源图像取样”。
+    # Forward flow used for CRFT supervision:
+    # image0(optical/original grid) -> image1(warped SAR).
+    # For each source pixel (x, y), store M(x, y) - (x, y).
     # 为了构建监督训练所需的 truth_flow，这里对每个输出像素 (x, y) 计算它在原始 SAR 图像中
     # 对应的采样坐标 (xs, ys)，然后保存位移 [xs - x, ys - y]。
-    matrix_3x3 = np.vstack([matrix, [0.0, 0.0, 1.0]]).astype(np.float32)
     matrix_3x3 = np.vstack([matrix, [0.0, 0.0, 1.0]]).astype(np.float32)
     forward = matrix_3x3[:2]
 

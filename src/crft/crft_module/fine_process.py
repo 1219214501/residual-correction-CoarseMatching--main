@@ -271,8 +271,6 @@ class FineProcess(nn.Module):
             feat_f0 = self.out_conv_f(feat_f0)
             feat_f1 = self.out_conv_f(feat_f1)
 
-        data.update({'feat_f1_full': feat_f1})
-
         stride_f = max(1, data['hw0_f'][0] // data['hw0_c'][0])  # ratio of fine to coarse
         stride_m = max(1, data['hw0_m'][0] // data['hw0_c'][0])  # ratio of medium to coarse
         

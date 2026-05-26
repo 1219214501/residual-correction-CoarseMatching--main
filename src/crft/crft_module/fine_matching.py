@@ -126,8 +126,7 @@ class FineMatching(nn.Module):
         self.dim = dim_f
         
         # Flow estimation parameters
-        self.num_iterations = 1
-        self.corr_temperature = config['fine'].get('dsmax_temperature', 0.1)
+        self.num_iterations = 10  
         
         # Feature projection layer
         self.feat_proj = nn.Sequential(
@@ -136,125 +135,46 @@ class FineMatching(nn.Module):
             nn.Linear(dim_f, dim_f)
         )
         
-        # The current fine path is a parameter-light local correlation ablation.
-        # Legacy refinement modules stay defined below but are not instantiated here.
+        # Local flow refinement module
+        self.flow_refinement = LocalFlowRefinement(dim_f)
+        
+        # Flow confidence estimator
+        self.confidence_estimator = FlowConfidenceEstimator(dim_f)
+        
+        # Edge-aware smoother
+        self.edge_aware_smoother = nn.Sequential(
+            nn.Conv2d(2, 16, 3, padding=1),
+            nn.GELU(),
+            nn.Conv2d(16, 16, 3, padding=1),
+            nn.GELU(),
+            nn.Conv2d(16, 2, 3, padding=1)
+        )
         
        
     def forward(self, feat_f0_unfold, feat_f1_unfold, data):
-        """Estimate a coarse-guided fine residual with local correlation soft-argmax."""
-        flow_field, confidence, residual_fine = self._compute_coarse_guided_local_flow(
-            feat_f0_unfold, feat_f1_unfold, data
-        )
+        """Main flow estimation function"""
+       
+        # Process input feature dimensions
+        feat_f0, feat_f1, is_windowed = self._prepare_features(feat_f0_unfold, feat_f1_unfold, data)
+        
+        flow_field, confidence,iter_flow_field,iter_confidence = self._compute_windowed_flow(feat_f0, feat_f1, data) #''' '''
+        # Edge-aware smoothing
+        flow_field = self._edge_aware_smoothing(flow_field, confidence)
+        
+        # Upsample to full image resolution
         flow_full = self._upsample_to_image_resolution(flow_field, data)
-
+        for i in range(self.num_iterations):
+            iter_flow_field[i] = self._edge_aware_smoothing(iter_flow_field[i], iter_confidence[i])
+            iter_flow_field[i]=self._upsample_to_image_resolution(iter_flow_field[i], data)
+        
+        # Update data dictionary
         data.update({
-            'flow_f': flow_field,
-            'flow_f_full': flow_full,
-            'flow_confidence': confidence,
-            'flow_f_residual_fine': residual_fine,
-            'iter_flow_f': [flow_full],
-            'num_iterations': self.num_iterations
+            'flow_f': flow_field,           # Feature-level flow field
+            'flow_f_full': flow_full,       # Image-level flow field  
+            'flow_confidence': confidence,   # Flow confidence
+            'iter_flow_f': iter_flow_field,      
+            'num_iterations':self.num_iterations
         })
-
-    def _project_full_feature(self, feat):
-        B, C, H, W = feat.shape
-        feat = feat.permute(0, 2, 3, 1).reshape(B, H * W, C)
-        feat = self.feat_proj(feat)
-        feat = feat.view(B, H, W, self.dim).permute(0, 3, 1, 2).contiguous()
-        return feat
-
-    def _compute_coarse_guided_local_flow(self, feat_f0_unfold, feat_f1_unfold, data):
-        feat_f1 = data.get('feat_f1_full', None)
-        if feat_f1 is None:
-            raise ValueError("FineMatching requires feat_f1_full for coarse-guided local correlation.")
-
-        query = self._project_center_feature(feat_f0_unfold)
-        feat_f1 = F.normalize(self._project_full_feature(feat_f1), p=2, dim=1)
-
-        B, C, H_f, W_f = feat_f1.shape
-        H_c, W_c = data['hw0_c']
-        device = feat_f1.device
-        dtype = feat_f1.dtype
-
-        coarse_flow = data['flow_c'].to(device=device, dtype=dtype)
-        stride_y = H_f / float(H_c)
-        stride_x = W_f / float(W_c)
-
-        grid_y, grid_x = torch.meshgrid(
-            torch.arange(H_c, device=device, dtype=dtype),
-            torch.arange(W_c, device=device, dtype=dtype),
-            indexing='ij'
-        )
-        coarse_grid = torch.stack([grid_x, grid_y], dim=0).unsqueeze(0).expand(B, -1, -1, -1)
-        source_fine = torch.empty_like(coarse_grid)
-        source_fine[:, 0] = coarse_grid[:, 0] * stride_x
-        source_fine[:, 1] = coarse_grid[:, 1] * stride_y
-
-        target_center = torch.empty_like(source_fine)
-        target_center[:, 0] = source_fine[:, 0] + coarse_flow[:, 0] * stride_x
-        target_center[:, 1] = source_fine[:, 1] + coarse_flow[:, 1] * stride_y
-
-        radius = self.config['fine_window_size'] // 2
-        offsets_y, offsets_x = torch.meshgrid(
-            torch.arange(-radius, radius + 1, device=device, dtype=dtype),
-            torch.arange(-radius, radius + 1, device=device, dtype=dtype),
-            indexing='ij'
-        )
-        offsets = torch.stack([offsets_x, offsets_y], dim=-1).view(1, 1, -1, 2)
-
-        source_points = source_fine.permute(0, 2, 3, 1).reshape(B, H_c * W_c, 1, 2)
-        target_points = target_center.permute(0, 2, 3, 1).reshape(B, H_c * W_c, 1, 2)
-        search_points = target_points + offsets
-
-        target = self._sample_points(feat_f1, search_points).permute(0, 2, 3, 1)
-
-        corr = (query.unsqueeze(2) * target).sum(dim=-1)
-        valid = (
-            (search_points[..., 0] >= 0) & (search_points[..., 0] <= W_f - 1) &
-            (search_points[..., 1] >= 0) & (search_points[..., 1] <= H_f - 1)
-        )
-        corr = corr.masked_fill(~valid, -1e4)
-
-        prob = F.softmax(corr / max(self.corr_temperature, 1e-6), dim=-1)
-        residual_fine = torch.sum(prob.unsqueeze(-1) * offsets.to(prob.dtype), dim=2)
-        confidence = prob.max(dim=-1).values
-
-        flow = coarse_flow.permute(0, 2, 3, 1).reshape(B, H_c * W_c, 2)
-        flow = flow + residual_fine / torch.tensor([stride_x, stride_y], device=device, dtype=dtype)
-        flow_field = flow.view(B, H_c, W_c, 2).permute(0, 3, 1, 2).contiguous()
-        confidence_field = confidence.view(B, H_c, W_c).unsqueeze(1)
-        residual_field = residual_fine.view(B, H_c, W_c, 2).permute(0, 3, 1, 2).contiguous()
-
-        data['hw0_f'] = (H_c, W_c)
-        data['hw1_f'] = (H_c, W_c)
-        return flow_field, confidence_field, residual_field
-
-    def _project_center_feature(self, feat_f0_unfold):
-        if feat_f0_unfold.dim() == 4:
-            B, L, WW, C = feat_f0_unfold.shape
-            center_idx = WW // 2
-            feat = feat_f0_unfold[:, :, center_idx, :]
-        elif feat_f0_unfold.dim() == 3:
-            feat = feat_f0_unfold
-            B, L, C = feat.shape
-        else:
-            raise ValueError(f"Unsupported fine feature dimension: {feat_f0_unfold.shape}")
-
-        feat = self.feat_proj(feat)
-        return F.normalize(feat, p=2, dim=-1)
-
-    def _sample_points(self, feat, points):
-        B, C, H, W = feat.shape
-        grid = points.clone()
-        grid[..., 0] = 2.0 * grid[..., 0] / max(W - 1, 1) - 1.0
-        grid[..., 1] = 2.0 * grid[..., 1] / max(H - 1, 1) - 1.0
-        return F.grid_sample(
-            feat,
-            grid,
-            mode='bilinear',
-            padding_mode='zeros',
-            align_corners=True
-        )
      
     def _prepare_features(self, feat_f0_unfold, feat_f1_unfold, data):
         """Prepare and process input features - compute flow separately in each window"""
