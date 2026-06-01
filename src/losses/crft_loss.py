@@ -144,9 +144,29 @@ class CRFTLoss(nn.Module):
         # 2. Fine-level MAE loss
         loss_f = self.compute_fine_matching_loss(data)
         if self.loss_config.get('fine_weight', 0):
-            loss_f = loss_f * self.loss_config['fine_weight'] 
-        loss = loss + loss_f 
+            loss_f = loss_f * self.loss_config['fine_weight']
+        loss = loss + loss_f
         loss_scalars.update({"loss_f": loss_f.clone().detach().cpu()})
+
+        # 3. Iterative refinement auxiliary loss
+        loss_iter = torch.tensor(0.0, device=loss.device)
+        if 'iter_flow_f' in data and self.loss_config.get('iter_weight', 0) > 0:
+            iter_flows = data['iter_flow_f']
+            num_iters = len(iter_flows)
+            gamma = self.loss_config.get('iter_gamma', 1.0)
+            flow_gt = data['flow']
+            for i, iter_flow in enumerate(iter_flows):
+                if iter_flow.shape[-2:] != flow_gt.shape[-2:]:
+                    scale = flow_gt.shape[-2] / iter_flow.shape[-2]
+                    iter_flow_up = F.interpolate(iter_flow, size=flow_gt.shape[-2:],
+                                                 mode='bilinear', align_corners=True) * scale
+                else:
+                    iter_flow_up = iter_flow
+                weight = gamma ** (num_iters - 1 - i)
+                loss_iter = loss_iter + weight * torch.abs(iter_flow_up - flow_gt).mean()
+            loss_iter = loss_iter * self.loss_config['iter_weight']
+            loss = loss + loss_iter
+        loss_scalars.update({"loss_iter": loss_iter.clone().detach().cpu()})
 
         # Total loss
         loss_scalars.update({'loss': loss.clone().detach().cpu()})

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980">
+  <defs>
+    <style>
+      .title { font-family: Arial, Helvetica, sans-serif; font-size: 30px; font-weight: 700; fill: #17324d; }
+      .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 17px; fill: #536a82; }
+      .stage-title { font-family: Arial, Helvetica, sans-serif; font-size: 20px; font-weight: 700; fill: #17324d; }
+      .label { font-family: Arial, Helvetica, sans-serif; font-size: 16px; fill: #1e2b37; }
+      .small { font-family: Arial, Helvetica, sans-serif; font-size: 13px; fill: #536a82; }
+      .tiny { font-family: Arial, Helvetica, sans-serif; font-size: 12px; fill: #60758b; }
+      .math { font-family: "Times New Roman", serif; font-size: 16px; fill: #1e2b37; }
+      .panel { fill: #f8fbfd; stroke: #c8d7e3; stroke-width: 1.5; rx: 18; }
+      .input { fill: #e9f3fb; stroke: #7fb4d8; stroke-width: 2; rx: 14; }
+      .feature { fill: #eef8f2; stroke: #72b58b; stroke-width: 2; rx: 12; }
+      .coarse { fill: #fff4e8; stroke: #de9b4d; stroke-width: 2; rx: 12; }
+      .fine { fill: #f0efff; stroke: #8a82d8; stroke-width: 2; rx: 12; }
+      .output { fill: #edf7f6; stroke: #4aa79d; stroke-width: 2; rx: 14; }
+      .loss { fill: #fff1f1; stroke: #d78383; stroke-width: 2; rx: 12; }
+      .arrow { stroke: #3c5368; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+      .arrow-light { stroke: #7890a6; stroke-width: 1.8; fill: none; marker-end: url(#arrow-light); }
+      .dash { stroke: #7890a6; stroke-width: 1.7; fill: none; stroke-dasharray: 6 6; marker-end: url(#arrow-light); }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3c5368"/>
+    </marker>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7890a6"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#6b7d8f" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="980" fill="#ffffff"/>
+  <text x="70" y="58" class="title">Coarse-to-Fine Cross-Modal Matching Network</text>
+  <text x="70" y="86" class="subtitle">Remote-sensing optical/SAR registration with coarse coordinate expectation and RAFT-style fine residual refinement</text>
+
+  <rect x="60" y="125" width="1480" height="785" class="panel"/>
+  <text x="90" y="160" class="stage-title">Overall pipeline</text>
+
+  <!-- Inputs -->
+  <rect x="95" y="220" width="170" height="95" class="input" filter="url(#shadow)"/>
+  <text x="122" y="253" class="label">Optical image</text>
+  <text x="152" y="280" class="math">I0</text>
+  <rect x="118" y="290" width="124" height="8" fill="#7fb4d8" opacity="0.45"/>
+
+  <rect x="95" y="410" width="170" height="95" class="input" filter="url(#shadow)"/>
+  <text x="132" y="443" class="label">SAR image</text>
+  <text x="152" y="470" class="math">I1</text>
+  <rect x="118" y="480" width="124" height="8" fill="#7fb4d8" opacity="0.45"/>
+
+  <rect x="330" y="282" width="210" height="160" class="feature" filter="url(#shadow)"/>
+  <text x="367" y="318" class="label">Shared CNN</text>
+  <text x="360" y="344" class="label">feature encoder</text>
+  <line x1="355" y1="365" x2="515" y2="365" stroke="#72b58b" stroke-width="1.5"/>
+  <text x="360" y="392" class="small">Fine: 1/2 resolution</text>
+  <text x="360" y="417" class="small">Medium: 1/4 resolution</text>
+
+  <rect x="585" y="190" width="235" height="170" class="coarse" filter="url(#shadow)"/>
+  <text x="622" y="226" class="label">Coarse branch</text>
+  <text x="616" y="255" class="small">1/8 feature map</text>
+  <text x="616" y="281" class="small">Position encoding</text>
+  <text x="616" y="307" class="small">Self/Cross attention</text>
+  <text x="616" y="333" class="math">C0, C1</text>
+
+  <rect x="880" y="190" width="245" height="170" class="coarse" filter="url(#shadow)"/>
+  <text x="920" y="226" class="label">Coarse matching</text>
+  <text x="910" y="255" class="small">Global correlation</text>
+  <text x="910" y="281" class="small">Softmax expectation</text>
+  <text x="910" y="307" class="small">Residual head</text>
+  <text x="910" y="333" class="math">flow_c, conf_c</text>
+
+  <rect x="585" y="455" width="235" height="185" class="fine" filter="url(#shadow)"/>
+  <text x="620" y="491" class="label">Fine feature</text>
+  <text x="630" y="518" class="label">enhancement</text>
+  <line x1="610" y1="536" x2="795" y2="536" stroke="#8a82d8" stroke-width="1.5"/>
+  <text x="615" y="563" class="small">Coarse-Medium-Fine</text>
+  <text x="615" y="588" class="small">window attention</text>
+  <text x="615" y="613" class="small">cross-modal fusion</text>
+
+  <rect x="880" y="455" width="300" height="185" class="fine" filter="url(#shadow)"/>
+  <text x="910" y="491" class="label">RAFT-style fine refinement</text>
+  <text x="910" y="523" class="small">Coarse-guided local correlation</text>
+  <text x="910" y="548" class="small">De-centered correlation volume</text>
+  <text x="910" y="573" class="small">ConvGRU residual iteration</text>
+  <text x="910" y="598" class="math">flow_f = flow_c + residual</text>
+
+  <rect x="1245" y="330" width="220" height="160" class="output" filter="url(#shadow)"/>
+  <text x="1282" y="366" class="label">Dense flow output</text>
+  <text x="1285" y="398" class="small">Upsampled image-level flow</text>
+  <text x="1285" y="424" class="small">Warped image / registration</text>
+  <text x="1285" y="453" class="math">F_full</text>
+
+  <rect x="1245" y="565" width="220" height="125" class="loss" filter="url(#shadow)"/>
+  <text x="1290" y="602" class="label">Supervision</text>
+  <text x="1280" y="632" class="small">Flow regression loss</text>
+  <text x="1280" y="657" class="small">AEPE / MAE / SR</text>
+
+  <!-- Feature pyramid mini glyph -->
+  <g transform="translate(360 205)">
+    <rect x="0" y="0" width="120" height="55" fill="#dff1e6" stroke="#72b58b" stroke-width="1.4" rx="7"/>
+    <rect x="16" y="16" width="120" height="55" fill="#e7f6ec" stroke="#72b58b" stroke-width="1.4" rx="7"/>
+    <rect x="32" y="32" width="120" height="55" fill="#f1fbf4" stroke="#72b58b" stroke-width="1.4" rx="7"/>
+    <text x="54" y="64" class="tiny">Feature pyramid</text>
+  </g>
+
+  <!-- Arrows -->
+  <path d="M 265 268 C 295 268 300 330 330 330" class="arrow"/>
+  <path d="M 265 458 C 295 458 300 395 330 395" class="arrow"/>
+  <path d="M 540 335 C 560 335 565 275 585 275" class="arrow"/>
+  <path d="M 540 390 C 560 390 565 548 585 548" class="arrow"/>
+  <path d="M 820 275 L 880 275" class="arrow"/>
+  <path d="M 820 548 L 880 548" class="arrow"/>
+  <path d="M 1125 275 C 1190 275 1195 365 1245 385" class="arrow"/>
+  <path d="M 1180 548 C 1210 548 1215 450 1245 430" class="arrow"/>
+  <path d="M 1120 360 C 1125 405 1125 430 1080 455" class="dash"/>
+  <text x="1137" y="402" class="tiny">flow_c guides local search</text>
+  <path d="M 1355 490 L 1355 565" class="arrow-light"/>
+
+  <!-- Insets -->
+  <rect x="150" y="710" width="395" height="135" fill="#ffffff" stroke="#c8d7e3" stroke-width="1.5" rx="12"/>
+  <text x="180" y="745" class="label">Coarse coordinate expectation</text>
+  <text x="180" y="775" class="small">P = softmax(C0 x C1)</text>
+  <text x="180" y="802" class="small">corr. coordinate = sum(P * grid1)</text>
+  <text x="180" y="829" class="small">flow_c = coordinate - grid0</text>
+
+  <rect x="610" y="710" width="440" height="135" fill="#ffffff" stroke="#c8d7e3" stroke-width="1.5" rx="12"/>
+  <text x="640" y="745" class="label">Fine residual refinement</text>
+  <text x="640" y="775" class="small">Local corr. lookup around flow_c + r_t</text>
+  <text x="640" y="802" class="small">C_dec = C(delta) - C(center)</text>
+  <text x="640" y="829" class="small">r_{t+1} = r_t + Delta r_t</text>
+
+  <rect x="1115" y="710" width="350" height="135" fill="#ffffff" stroke="#c8d7e3" stroke-width="1.5" rx="12"/>
+  <text x="1145" y="745" class="label">Output scale conversion</text>
+  <text x="1145" y="775" class="small">Fine residual is defined in fine-grid units</text>
+  <text x="1145" y="802" class="small">flow_f = flow_c + residual / stride_f</text>
+  <text x="1145" y="829" class="small">flow_full = upsample(flow_f) * stride_c</text>
+</svg>

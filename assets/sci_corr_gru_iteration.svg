@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980">
+  <defs>
+    <style>
+      .title { font-family: Arial, Helvetica, sans-serif; font-size: 30px; font-weight: 700; fill: #17324d; }
+      .subtitle { font-family: Arial, Helvetica, sans-serif; font-size: 17px; fill: #536a82; }
+      .label { font-family: Arial, Helvetica, sans-serif; font-size: 17px; fill: #1e2b37; }
+      .small { font-family: Arial, Helvetica, sans-serif; font-size: 13px; fill: #536a82; }
+      .tiny { font-family: Arial, Helvetica, sans-serif; font-size: 12px; fill: #60758b; }
+      .math { font-family: "Times New Roman", serif; font-size: 18px; fill: #1e2b37; }
+      .panel { fill: #f8fbfd; stroke: #c8d7e3; stroke-width: 1.5; rx: 18; }
+      .source { fill: #e9f3fb; stroke: #7fb4d8; stroke-width: 2; rx: 12; }
+      .corr { fill: #fff4e8; stroke: #de9b4d; stroke-width: 2; rx: 12; }
+      .motion { fill: #f0efff; stroke: #8a82d8; stroke-width: 2; rx: 12; }
+      .gru { fill: #eef8f2; stroke: #72b58b; stroke-width: 2; rx: 12; }
+      .flow { fill: #edf7f6; stroke: #4aa79d; stroke-width: 2; rx: 12; }
+      .arrow { stroke: #3c5368; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+      .arrow-light { stroke: #7890a6; stroke-width: 1.8; fill: none; marker-end: url(#arrow-light); }
+      .loop { stroke: #4aa79d; stroke-width: 2.2; fill: none; stroke-dasharray: 7 6; marker-end: url(#arrow); }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3c5368"/>
+    </marker>
+    <marker id="arrow-light" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7890a6"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#6b7d8f" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="980" fill="#ffffff"/>
+  <text x="70" y="58" class="title">De-centered Correlation Volume and ConvGRU Iterative Update</text>
+  <text x="70" y="86" class="subtitle">Detailed fine-level residual refinement block for cross-modal remote-sensing matching</text>
+
+  <rect x="60" y="125" width="1480" height="785" class="panel"/>
+
+  <!-- Inputs -->
+  <rect x="100" y="215" width="210" height="90" class="source" filter="url(#shadow)"/>
+  <text x="132" y="249" class="label">Context feature</text>
+  <text x="156" y="279" class="math">f0(x)</text>
+
+  <rect x="100" y="370" width="210" height="90" class="source" filter="url(#shadow)"/>
+  <text x="132" y="404" class="label">Target feature map</text>
+  <text x="150" y="434" class="math">F1</text>
+
+  <rect x="100" y="525" width="210" height="105" class="flow" filter="url(#shadow)"/>
+  <text x="133" y="559" class="label">Current flow</text>
+  <text x="125" y="589" class="math">flow_c + r_t</text>
+  <text x="132" y="614" class="small">coarse prior + residual</text>
+
+  <!-- Lookup -->
+  <rect x="390" y="300" width="260" height="180" class="corr" filter="url(#shadow)"/>
+  <text x="435" y="336" class="label">Local correlation</text>
+  <text x="475" y="364" class="label">lookup</text>
+  <line x1="420" y1="385" x2="620" y2="385" stroke="#de9b4d" stroke-width="1.5"/>
+  <text x="423" y="414" class="small">sample around flow_c + r_t</text>
+  <text x="423" y="441" class="math">C(delta) = &lt; f0, f1(delta) &gt;</text>
+
+  <!-- Correlation volume glyph -->
+  <g transform="translate(705 220)">
+    <rect x="0" y="0" width="220" height="220" fill="#fffaf2" stroke="#de9b4d" stroke-width="2" rx="12" filter="url(#shadow)"/>
+    <text x="34" y="35" class="label">Raw correlation</text>
+    <text x="57" y="60" class="math">C(delta)</text>
+    <g transform="translate(44 82)">
+      <rect x="0" y="0" width="132" height="132" fill="#ffffff" stroke="#b7c6d2" stroke-width="1.2"/>
+      <g stroke="#d6e0e8" stroke-width="1">
+        <line x1="26.4" y1="0" x2="26.4" y2="132"/>
+        <line x1="52.8" y1="0" x2="52.8" y2="132"/>
+        <line x1="79.2" y1="0" x2="79.2" y2="132"/>
+        <line x1="105.6" y1="0" x2="105.6" y2="132"/>
+        <line x1="0" y1="26.4" x2="132" y2="26.4"/>
+        <line x1="0" y1="52.8" x2="132" y2="52.8"/>
+        <line x1="0" y1="79.2" x2="132" y2="79.2"/>
+        <line x1="0" y1="105.6" x2="132" y2="105.6"/>
+      </g>
+      <rect x="52.8" y="52.8" width="26.4" height="26.4" fill="#de9b4d" opacity="0.45"/>
+      <circle cx="66" cy="66" r="5" fill="#be6f1a"/>
+      <text x="48" y="152" class="tiny">center</text>
+    </g>
+  </g>
+
+  <rect x="985" y="250" width="260" height="160" class="corr" filter="url(#shadow)"/>
+  <text x="1013" y="287" class="label">De-centered volume</text>
+  <text x="1037" y="322" class="math">C_dec(delta)</text>
+  <text x="1020" y="354" class="math">= C(delta) - C(0)</text>
+  <text x="1020" y="382" class="small">relative evidence to center</text>
+
+  <!-- Encoder and GRU -->
+  <rect x="750" y="540" width="250" height="150" class="motion" filter="url(#shadow)"/>
+  <text x="804" y="577" class="label">CorrEncoder</text>
+  <text x="780" y="608" class="small">raw corr + C_dec</text>
+  <text x="780" y="633" class="small">residual flow r_t</text>
+  <text x="780" y="658" class="small">confidence / entropy</text>
+
+  <rect x="1065" y="535" width="260" height="160" class="gru" filter="url(#shadow)"/>
+  <text x="1128" y="573" class="label">ConvGRU</text>
+  <text x="1096" y="604" class="math">h_{t+1} = GRU(h_t, m_t)</text>
+  <text x="1096" y="634" class="small">accumulate matching evidence</text>
+  <text x="1096" y="660" class="small">gate residual updates</text>
+
+  <rect x="1390" y="540" width="150" height="150" class="flow" filter="url(#shadow)"/>
+  <text x="1427" y="577" class="label">Flow</text>
+  <text x="1424" y="603" class="label">Head</text>
+  <text x="1416" y="638" class="math">Delta r_t</text>
+
+  <rect x="1115" y="760" width="280" height="95" class="flow" filter="url(#shadow)"/>
+  <text x="1160" y="796" class="label">Residual update</text>
+  <text x="1170" y="827" class="math">r_{t+1} = r_t + Delta r_t</text>
+
+  <rect x="620" y="760" width="290" height="95" class="flow" filter="url(#shadow)"/>
+  <text x="675" y="796" class="label">Final fine flow</text>
+  <text x="657" y="827" class="math">flow_f = flow_c + r_T</text>
+
+  <!-- Arrows -->
+  <path d="M 310 260 C 350 260 350 335 390 350" class="arrow"/>
+  <path d="M 310 415 L 390 415" class="arrow"/>
+  <path d="M 310 578 C 350 578 350 445 390 430" class="arrow"/>
+  <path d="M 650 390 L 705 330" class="arrow"/>
+  <path d="M 925 330 L 985 330" class="arrow"/>
+  <path d="M 1115 410 C 1115 485 920 500 875 540" class="arrow"/>
+  <path d="M 650 440 C 710 520 760 535 805 540" class="arrow-light"/>
+  <path d="M 1000 615 L 1065 615" class="arrow"/>
+  <path d="M 1325 615 L 1390 615" class="arrow"/>
+  <path d="M 1465 690 C 1465 735 1375 735 1305 760" class="arrow"/>
+  <path d="M 1115 807 L 910 807" class="arrow"/>
+  <path d="M 1255 855 C 1255 910 210 910 205 630" class="loop"/>
+  <text x="488" y="892" class="tiny">iterate t = 0 ... T-1</text>
+
+  <!-- Iteration strip -->
+  <rect x="450" y="145" width="940" height="70" fill="#ffffff" stroke="#c8d7e3" stroke-width="1.5" rx="12"/>
+  <text x="480" y="188" class="label">Unrolled residual refinement:</text>
+  <rect x="740" y="160" width="115" height="35" fill="#edf7f6" stroke="#4aa79d" stroke-width="1.4" rx="8"/>
+  <text x="775" y="183" class="small">r_0 = 0</text>
+  <path d="M 860 177 L 925 177" class="arrow-light"/>
+  <rect x="935" y="160" width="130" height="35" fill="#edf7f6" stroke="#4aa79d" stroke-width="1.4" rx="8"/>
+  <text x="965" y="183" class="small">r_1</text>
+  <path d="M 1070 177 L 1135 177" class="arrow-light"/>
+  <rect x="1145" y="160" width="145" height="35" fill="#edf7f6" stroke="#4aa79d" stroke-width="1.4" rx="8"/>
+  <text x="1180" y="183" class="small">r_T</text>
+
+  <!-- Equation note -->
+  <rect x="95" y="735" width="420" height="120" fill="#ffffff" stroke="#c8d7e3" stroke-width="1.5" rx="12"/>
+  <text x="125" y="772" class="label">Correlation representation</text>
+  <text x="125" y="804" class="math">C_dec(delta) = C(delta) - C(center)</text>
+  <text x="125" y="835" class="small">Highlights whether a candidate offset is better than the current flow center.</text>
+</svg>

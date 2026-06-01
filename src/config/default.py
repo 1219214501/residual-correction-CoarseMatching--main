@@ -46,6 +46,9 @@ _CN.CRFT.FINE.THR = 0.1
 _CN.CRFT.FINE.MLP_HIDDEN_DIM_COEF = 2 # coef for  mlp hidden dim (hidden_dim = feat_dim * coef)
 _CN.CRFT.FINE.NHEAD_FINE_LEVEL = 8
 _CN.CRFT.FINE.NHEAD_MEDIUM_LEVEL = 7
+_CN.CRFT.FINE.NUM_ITERATIONS = 8
+_CN.CRFT.FINE.GRU_HIDDEN_DIM = 64
+_CN.CRFT.FINE.CORR_RADIUS = 2
 
 
 # 5. CRFT Losses
@@ -60,6 +63,9 @@ _CN.CRFT.LOSS.NEG_WEIGHT = 1.0
 _CN.CRFT.LOSS.COARSE_WEIGHT = 0.5
 # -- # fine-level
 _CN.CRFT.LOSS.FINE_WEIGHT = 0.3
+# -- # iterative refinement auxiliary loss
+_CN.CRFT.LOSS.ITER_WEIGHT = 0.1
+_CN.CRFT.LOSS.ITER_GAMMA = 1.0
 # -- # sub-pixel
 _CN.CRFT.LOSS.SUB_WEIGHT = 1 * 10**4
 

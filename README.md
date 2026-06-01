@@ -8,12 +8,14 @@ Official implementation of **CRFT: Consistent-Recurrent Feature Flow Transformer
 - **Pretrained Weights**: [Release](https://github.com/NEU-Liuxuecong/CRFT/releases)
 
 ## Authors
-**Xuecong Liu, Mengzhu Ding, Zixuan Sun, Zhang Li, Xichao Teng**
+**Qichen Zhao**
 
 
 ## Overview
-<img src="assets/Overview.png">
-
+<img src="assets\网络结构图.png">
+网络整体结构图
+<img src="assets\CGRR模块.png">
+流场循环迭代
 
 ## Data Preparation
 To evaluate/train CRFT, you will need to download the required datasets. 

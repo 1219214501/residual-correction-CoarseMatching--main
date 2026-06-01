@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="980" viewBox="0 0 1800 980">
+  <defs>
+    <style>
+      .bg { fill: #f2eee7; }
+      .sheet { fill: #fffdf8; stroke: #e1d8ca; stroke-width: 2; }
+      .panel { fill: #fbfaf7; stroke: #c9cdcc; stroke-width: 3.2; }
+      .title { font-family: "Times New Roman", Times, serif; font-size: 34px; font-weight: 700; fill: #111; }
+      .panel-title { font-family: "Times New Roman", Times, serif; font-size: 27px; font-weight: 700; fill: #111; }
+      .label { font-family: "Times New Roman", Times, serif; font-size: 19px; fill: #111; }
+      .small { font-family: "Times New Roman", Times, serif; font-size: 16px; fill: #111; }
+      .tiny { font-family: "Times New Roman", Times, serif; font-size: 13px; fill: #111; }
+      .math { font-family: "Times New Roman", Times, serif; font-size: 20px; font-style: italic; fill: #111; }
+      .box { fill: #eef2f4; stroke: #9ba8ad; stroke-width: 1.6; }
+      .blue { fill: #cfe0f2; stroke: #789dc2; stroke-width: 1.6; }
+      .green { fill: #d7ead7; stroke: #87ad87; stroke-width: 1.6; }
+      .orange { fill: #f1c8b4; stroke: #c9896d; stroke-width: 1.6; }
+      .yellow { fill: #f3e3a9; stroke: #bda254; stroke-width: 1.6; }
+      .purple { fill: #e8dbf2; stroke: #a98ac6; stroke-width: 1.6; }
+      .cyan { fill: #c9ebe8; stroke: #78aaa7; stroke-width: 1.6; }
+      .flow { fill: url(#flowGrad); stroke: #8199a9; stroke-width: 1.7; }
+      .arrow { stroke: #5f6b72; stroke-width: 2.3; fill: none; marker-end: url(#arrow); }
+      .thin { stroke: #69767d; stroke-width: 1.6; fill: none; marker-end: url(#arrowSmall); }
+      .dash { stroke: #6f777d; stroke-width: 2.1; stroke-dasharray: 10 7; fill: none; marker-end: url(#arrow); }
+      .loop { stroke: #6f777d; stroke-width: 2.1; stroke-dasharray: 10 7; fill: none; marker-end: url(#arrow); }
+      .grid { stroke: #e0b7b7; stroke-width: 0.9; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6b72"/>
+    </marker>
+    <marker id="arrowSmall" viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#69767d"/>
+    </marker>
+    <linearGradient id="flowGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7e9a8"/>
+      <stop offset="0.48" stop-color="#cfe7df"/>
+      <stop offset="1" stop-color="#8fb7dd"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1800" height="980" class="bg"/>
+  <rect x="32" y="28" width="1736" height="924" rx="18" class="sheet"/>
+  <text x="560" y="78" class="title">Local Correlation Guided ConvGRU Refinement</text>
+
+  <!-- Left context -->
+  <rect x="72" y="126" width="360" height="720" rx="30" class="panel"/>
+  <text x="153" y="170" class="panel-title">Inputs per Window</text>
+  <g transform="translate(142,222)">
+    <rect x="0" y="0" width="86" height="86" rx="8" class="blue"/>
+    <rect x="18" y="18" width="86" height="86" rx="8" class="blue" opacity="0.82"/>
+    <rect x="36" y="36" width="86" height="86" rx="8" class="blue" opacity="0.65"/>
+    <text x="-10" y="156" class="math">F^A_{5x5}</text>
+    <rect x="0" y="246" width="86" height="86" rx="8" class="green"/>
+    <rect x="18" y="264" width="86" height="86" rx="8" class="green" opacity="0.82"/>
+    <rect x="36" y="282" width="86" height="86" rx="8" class="green" opacity="0.65"/>
+    <text x="-10" y="402" class="math">F^B_{5x5}</text>
+  </g>
+  <g transform="translate(150,690)">
+    <rect x="0" y="0" width="145" height="78" rx="12" class="flow"/>
+    <text x="20" y="45" class="math">flow_c</text>
+    <text x="-5" y="112" class="small">initial coarse flow</text>
+  </g>
+
+  <!-- Main recurrence panel -->
+  <rect x="500" y="126" width="1228" height="720" rx="30" class="panel"/>
+  <text x="942" y="170" class="panel-title">One Iteration Block</text>
+  <text x="828" y="199" class="small">The same block is recurrently applied for t = 1 ... N</text>
+
+  <!-- Iteration state -->
+  <g transform="translate(548,248)">
+    <rect x="0" y="0" width="156" height="74" rx="12" class="flow"/>
+    <text x="39" y="45" class="math">flow_t</text>
+    <text x="14" y="102" class="small">current flow field</text>
+  </g>
+  <g transform="translate(548,456)">
+    <rect x="0" y="0" width="156" height="74" rx="12" fill="#c9d5df" stroke="#8fa0ad" stroke-width="1.6"/>
+    <text x="47" y="45" class="math">h_t</text>
+    <text x="9" y="102" class="small">hidden matching state</text>
+  </g>
+  <path d="M432 735C480 735 506 300 548 285" class="dash"/>
+  <path d="M432 380C478 380 502 482 548 493" class="dash"/>
+
+  <!-- Feature projection and warping -->
+  <g transform="translate(760,232)">
+    <rect x="0" y="0" width="134" height="62" rx="12" class="purple"/>
+    <text x="33" y="38" class="label">FeatProj</text>
+    <rect x="0" y="246" width="134" height="62" rx="12" class="purple"/>
+    <text x="33" y="284" class="label">FeatProj</text>
+    <path d="M134 31H188" class="arrow"/>
+    <path d="M134 277H188" class="arrow"/>
+  </g>
+  <g transform="translate(952,232)">
+    <rect x="0" y="0" width="168" height="62" rx="12" class="orange"/>
+    <text x="33" y="38" class="label">Context Encoder</text>
+    <path d="M84 62V246" class="thin"/>
+    <rect x="0" y="246" width="168" height="62" rx="12" class="orange"/>
+    <text x="38" y="284" class="label">Grid Sample</text>
+    <text x="31" y="331" class="small">warp feature B by flow_t</text>
+  </g>
+
+  <!-- Local correlation volume -->
+  <g transform="translate(1172,244)">
+    <rect x="0" y="0" width="156" height="216" rx="18" class="green"/>
+    <text x="34" y="36" class="label">Local Corr.</text>
+    <text x="33" y="64" class="small">radius r = 2</text>
+    <rect x="38" y="88" width="80" height="80" fill="#fff7e8" stroke="#d6b279"/>
+    <g class="grid">
+      <path d="M38 104H118M38 120H118M38 136H118M38 152H118M54 88V168M70 88V168M86 88V168M102 88V168"/>
+    </g>
+    <circle cx="78" cy="128" r="6" fill="#b03732"/>
+    <text x="28" y="196" class="math">C_t ∈ R^{(2r+1)^2}</text>
+  </g>
+  <path d="M1120 263H1172" class="arrow"/>
+  <path d="M1120 509C1148 509 1150 390 1172 358" class="arrow"/>
+
+  <!-- Hint and encoder -->
+  <g transform="translate(1376,244)">
+    <rect x="0" y="0" width="146" height="82" rx="12" class="cyan"/>
+    <text x="19" y="35" class="label">Soft-Argmax</text>
+    <text x="32" y="61" class="small">flow hint</text>
+    <rect x="0" y="134" width="146" height="82" rx="12" class="yellow"/>
+    <text x="23" y="169" class="label">Concat.</text>
+    <text x="14" y="195" class="small">corr, flow_t, hint</text>
+  </g>
+  <path d="M1328 302H1376" class="arrow"/>
+  <path d="M1449 326V378" class="thin"/>
+  <path d="M704 285C1010 210 1200 535 1376 419" class="dash"/>
+
+  <g transform="translate(1560,378)">
+    <rect x="0" y="0" width="126" height="82" rx="12" class="box"/>
+    <text x="28" y="35" class="label">Input</text>
+    <text x="20" y="61" class="label">Encoder</text>
+  </g>
+  <path d="M1522 419H1560" class="arrow"/>
+
+  <!-- GRU and delta -->
+  <g transform="translate(905,610)">
+    <rect x="0" y="0" width="154" height="100" rx="16" fill="#c9d5df" stroke="#8fa0ad" stroke-width="1.8"/>
+    <text x="40" y="40" class="label">ConvGRU</text>
+    <text x="21" y="68" class="small">z, r, q gates</text>
+  </g>
+  <path d="M704 493C780 520 815 660 905 660" class="dash"/>
+  <path d="M1560 460C1385 555 1200 595 1059 660" class="dash"/>
+
+  <g transform="translate(1128,610)">
+    <rect x="0" y="0" width="132" height="100" rx="14" class="box"/>
+    <text x="32" y="42" class="label">Flow</text>
+    <text x="34" y="68" class="label">Head</text>
+  </g>
+  <path d="M1059 660H1128" class="arrow"/>
+
+  <g transform="translate(1328,626)">
+    <rect x="0" y="0" width="126" height="68" rx="12" class="flow"/>
+    <text x="27" y="42" class="math">Δflow_t</text>
+  </g>
+  <path d="M1260 660H1328" class="arrow"/>
+
+  <g transform="translate(1508,616)">
+    <circle cx="42" cy="44" r="28" fill="#fff" stroke="#777" stroke-width="2.2"/>
+    <path d="M25 44H59M42 27V61" stroke="#777" stroke-width="2.2"/>
+    <text x="-14" y="106" class="math">flow_{t+1}</text>
+  </g>
+  <path d="M1454 660H1494" class="arrow"/>
+  <path d="M704 285C1040 156 1468 188 1550 616" class="dash"/>
+  <text x="1348" y="154" class="small">flow update: flow_{t+1} = flow_t + Δflow_t</text>
+
+  <!-- Recurrence -->
+  <path d="M1550 688C1490 834 690 830 626 322" class="loop"/>
+  <text x="910" y="808" class="small">recurrent reuse until N iterations, then take center-window flow</text>
+
+  <!-- Output -->
+  <g transform="translate(1518,764)">
+    <rect x="0" y="0" width="142" height="68" rx="12" class="flow"/>
+    <text x="36" y="41" class="math">flow_f</text>
+  </g>
+  <path d="M1550 688V764" class="arrow"/>
+</svg>

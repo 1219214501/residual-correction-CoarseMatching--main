@@ -81,7 +81,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--splits",
         nargs="+",
-        default=["train", "val", "test"],
+        default=["train", "val"],
         choices=["train", "val", "test"],
         help="Dataset splits to process.",
     )
